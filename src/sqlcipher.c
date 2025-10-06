@@ -89,8 +89,18 @@ void sqlite3pager_reset(Pager *pPager);
    && !defined (SQLCIPHER_CRYPTO_LIBTOMCRYPT) \
    && !defined (SQLCIPHER_CRYPTO_NSS) \
    && !defined (SQLCIPHER_CRYPTO_OPENSSL) \
+   && !defined (SQLCIPHER_CRYPTO_OSSL3) \
+   && !defined (SQLCIPHER_CRYPTO_BORING) \
    && !defined (SQLCIPHER_CRYPTO_CUSTOM)
 #define SQLCIPHER_CRYPTO_OPENSSL
+#endif
+
+#if defined(SQLCIPHER_CRYPTO_BORINGSSL) && !defined(SQLCIPHER_CRYPTO_BORING)
+#define SQLCIPHER_CRYPTO_BORING
+#endif
+
+#if defined(SQLCIPHER_CRYPTO_BORINGSSL)
+#undef SQLCIPHER_CRYPTO_OPENSSL
 #endif
 
 #define FILE_HEADER_SZ 16
@@ -513,9 +523,9 @@ int sqlcipher_extra_init(const char* arg) {
 #elif defined (SQLCIPHER_CRYPTO_NSS)
     extern int sqlcipher_nss_setup(sqlcipher_provider *p);
     sqlcipher_nss_setup(p);
-#elif defined (SQLCIPHER_CRYPTO_OPENSSL)
-    extern int sqlcipher_openssl_setup(sqlcipher_provider *p);
-    sqlcipher_openssl_setup(p);
+#elif defined (SQLCIPHER_CRYPTO_BORINGSSL)
+    extern int sqlcipher_boring_setup(sqlcipher_provider *p);
+    sqlcipher_boring_setup(p);
 #elif defined (SQLCIPHER_CRYPTO_OSSL3)
     extern int sqlcipher_ossl3_setup(sqlcipher_provider *p);
     sqlcipher_ossl3_setup(p);
